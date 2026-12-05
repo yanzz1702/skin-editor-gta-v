@@ -42,7 +42,7 @@ class MainActivity : AppCompatActivity() {
             if (!Environment.isExternalStorageManager()) {
                 try {
                     val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
-                        data = Uri.parse("package:$packageName")
+                        data = Uri.parse("package:${this@MainActivity.packageName}")
                     }
                     startActivity(intent)
                 } catch (_: Exception) {
