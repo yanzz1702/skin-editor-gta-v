@@ -162,7 +162,7 @@ document.getElementById("btnScan").onclick = () => {
     return;
   }
 
-  const defaultPeds = [
+  const basePeds = [
     "a_c_m_y_skater_01",
     "s_m_y_cop_01",
     "ig_maryann",
@@ -170,75 +170,41 @@ document.getElementById("btnScan").onclick = () => {
     "player_one",
     "player_two",
     "mp_m_freemode_01",
-    "mp_f_freemode_01",
-    "a_m_y_hipster_01",
-    "g_m_m_chicgoon_01",
-    "s_m_y_swat_01"
+    "mp_f_freemode_01"
   ];
+  const candidates = new Set(basePeds);
+  let infoText = "";
 
-  const candidates = new Set(defaultPeds);
-  const seenDirs = new Set();
-  let scannedDirs = 0;
-
-  function scanRecursive(dirPath, depth = 0, maxDepth = 3) {
-    if (!dirPath || depth > maxDepth) return;
-    const normalized = dirPath.replace(/\/+$/, "") || "/";
-    if (seenDirs.has(normalized) || scannedDirs >= 250) return;
-    seenDirs.add(normalized);
-    scannedDirs += 1;
-
-    if (typeof window.AndroidBridge === "undefined" || typeof window.AndroidBridge.listDir !== "function") {
-      return;
-    }
-
-    let raw = "[]";
+  if (typeof window.AndroidBridge !== "undefined" && typeof window.AndroidBridge.scanRpf === "function") {
     try {
-      raw = window.AndroidBridge.listDir(normalized) || "[]";
-    } catch (e) {
-      return;
-    }
-
-    let items = [];
-    try {
-      items = JSON.parse(raw);
-    } catch (e) {
-      return;
-    }
-
-    if (!Array.isArray(items)) return;
-
-    for (const item of items) {
-      if (!item || !item.name) continue;
-      const name = String(item.name).trim();
-      if (!name || name.startsWith(".")) continue;
-
-      const cleanBase = name.replace(/\.(rpf|yft|ytd|ymt|ydd|ynd|xml|meta|bak|zip|rar|7z)$/i, "").trim();
-      if (cleanBase && !["dlc", "update", "android", "dlcpacks", "x64", "models", "cdimages", "streamedpeds", "peds"].includes(cleanBase.toLowerCase())) {
-        candidates.add(cleanBase);
+      const res = JSON.parse(window.AndroidBridge.scanRpf(target));
+      if (res && res.ok) {
+        if (Array.isArray(res.entries)) {
+          for (const item of res.entries) {
+            if (typeof item === "string" && item.trim()) {
+              candidates.add(item.trim());
+            }
+          }
+        }
+        infoText = ` (${res.scanned_files || 0} file/entri terbaca)`;
+      } else if (res && res.error) {
+        infoText = ` (${res.error})`;
       }
-
-      if (item.is_dir && depth < maxDepth) {
-        scanRecursive(`${normalized}/${name}`, depth + 1, maxDepth);
-      }
+    } catch (e) {
+      infoText = " (gagal membaca hasil pindai)";
     }
   }
-
-  const scanRoot = target.toLowerCase().endsWith(".rpf")
-    ? target.replace(/\/[^/]+\.rpf$/i, "")
-    : target;
-
-  scanRecursive(scanRoot, 0, 3);
 
   const sorted = Array.from(candidates).sort((a, b) => a.localeCompare(b));
-  let optionsHtml = `<option value="">Pilih ped hasil pindai... (${sorted.length})</option>`;
+  let html = `<option value="">Pilih ped/file hasil pindai... (${sorted.length})</option>`;
   for (const cand of sorted) {
-    const escaped = cand.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-    optionsHtml += `<option value="${escaped}">${escaped}</option>`;
+    const esc = cand.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    html += `<option value="${esc}">${esc}</option>`;
   }
 
-  step1El.textContent = `Langkah 1: Target dipindai (${target}) - ${sorted.length} item`;
-  pedSelectEl.innerHTML = optionsHtml;
-  setStatus(`Pindai selesai untuk: ${target} (${scannedDirs} folder dicek, ${sorted.length} ped/item tersedia)`);
+  step1El.textContent = `Langkah 1: Target dipindai (${target}) - ${sorted.length} item${infoText}`;
+  pedSelectEl.innerHTML = html;
+  setStatus(`Pindai selesai untuk: ${target}${infoText}`);
 };
 
 document.getElementById("btnPrep").onclick = () => {
@@ -294,7 +260,7 @@ document.getElementById("btnInstall").onclick = () => {
   if (hasNativeBridge() && typeof window.AndroidBridge.installSkin === "function") {
     const res = window.AndroidBridge.installSkin(JSON.stringify({
       ...preparedState,
-      target: backupSnapshot.target
+      targetPath: backupSnapshot.target
     }));
     setStatus(`Pasang selesai (.bak tersimpan): ${res}`);
   } else {
