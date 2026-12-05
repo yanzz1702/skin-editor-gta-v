@@ -170,45 +170,45 @@ class MainActivity : AppCompatActivity() {
                 val obj = JSONObject(jsonStr)
                 val sourcePath = obj.optString("sourcePath", "").trim()
                 val ped = obj.optString("ped", "").trim()
-                val prefix = obj.optString("prefix", "").trim().ifEmpty { ped }
+                val prefix = obj.optString("prefix", "").trim()
+                val targetCode = if (prefix.isNotEmpty()) prefix else ped
 
-                if (sourcePath.isEmpty()) return "Gagal: Jalur sumber skin kosong"
+                if (sourcePath.isEmpty()) return "Gagal: Jalur file/folder mod kosong"
+                if (targetCode.isEmpty()) return "Gagal: Pilih atau isi nama karakter target dulu"
+
                 val src = File(sourcePath)
-                if (!src.exists()) return "Gagal: File/folder sumber tidak ada"
+                if (!src.exists()) return "Gagal: File/folder mod tidak ditemukan"
 
                 if (preparedDir.exists()) preparedDir.deleteRecursively()
                 preparedDir.mkdirs()
 
                 var copiedCount = 0
+                val validSkinExts = listOf(".ydd", ".yft", ".ymt", ".ytd")
+
                 if (src.isFile) {
-                    val ext = if ('.' in src.name) "." + src.name.substringAfterLast(".") else ""
-                    val outName = if (prefix.isNotEmpty() && !src.name.startsWith(prefix, ignoreCase = true)) {
-                        "${prefix}_$ext".replace("__", "_")
+                    val rawExt = if ('.' in src.name) "." + src.name.substringAfterLast(".").lowercase() else ""
+                    val finalName = if (rawExt in validSkinExts) {
+                        "${targetCode}${rawExt}"
                     } else {
-                        src.name
+                        "${targetCode}_${src.name}"
                     }
-                    copyFileStream(src, File(preparedDir, outName))
+                    copyFileStream(src, File(preparedDir, finalName))
                     copiedCount = 1
                 } else if (src.isDirectory) {
                     val files = src.walkTopDown().filter { it.isFile }.toList()
                     for (f in files) {
-                        val relPath = f.relativeTo(src).path
-                        val fileName = f.name
-                        val renamed = if (prefix.isNotEmpty() && !fileName.startsWith(prefix, ignoreCase = true)) {
-                            val parentRel = File(relPath).parent
-                            val targetName = "${prefix}_$fileName".replace("__", "_")
-                            if (parentRel != null) "$parentRel/$targetName" else targetName
+                        val ext = if ('.' in f.name) "." + f.name.substringAfterLast(".").lowercase() else ""
+                        val destName = if (ext in validSkinExts) {
+                            "${targetCode}${ext}"
                         } else {
-                            relPath
+                            "${targetCode}_${f.name}"
                         }
-                        val destFile = File(preparedDir, renamed)
-                        destFile.parentFile?.mkdirs()
-                        copyFileStream(f, destFile)
+                        copyFileStream(f, File(preparedDir, destName))
                         copiedCount++
                     }
                 }
 
-                "Siap ($copiedCount file) di ${preparedDir.absolutePath} untuk ped '$ped'"
+                "Siap ($copiedCount file) di ${preparedDir.absolutePath} dengan nama target '$targetCode'"
             } catch (e: Exception) {
                 "Gagal menyiapkan file: ${e.message}"
             }

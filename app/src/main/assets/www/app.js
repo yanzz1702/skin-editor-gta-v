@@ -207,6 +207,23 @@ document.getElementById("btnScan").onclick = () => {
   setStatus(`Pindai selesai untuk: ${target}${infoText}`);
 };
 
+function getSelectedPedCode() {
+  const manual = document.getElementById("pedManual");
+  const manualVal = manual && manual.value ? manual.value.trim() : "";
+  const selectVal = typeof pedSelectEl !== "undefined" && pedSelectEl && pedSelectEl.value ? pedSelectEl.value.trim() : "";
+  const prefixEl = document.getElementById("skinPrefix");
+  const prefixVal = prefixEl && prefixEl.value ? prefixEl.value.trim() : "";
+  return prefixVal || manualVal || selectVal;
+}
+
+function getSelectedModSource() {
+  const skinFolderEl = document.getElementById("skinFolder");
+  const folderVal = skinFolderEl && skinFolderEl.value ? skinFolderEl.value.trim() : "";
+  if (folderVal) return folderVal;
+  if (typeof currentPath === "string" && currentPath.trim()) return currentPath.trim();
+  return "";
+}
+
 document.getElementById("btnPrep").onclick = () => {
   const sourcePath = skinFolderEl.value.trim();
   const ped = getSelectedPed();
