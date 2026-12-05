@@ -161,14 +161,66 @@ document.getElementById("btnScan").onclick = () => {
     setStatus("Isi jalur target RPF terlebih dahulu.");
     return;
   }
-  step1El.textContent = `Langkah 1: Target dipindai (${target})`;
-  pedSelectEl.innerHTML = `
-    <option value="">Pilih ped hasil pindai...</option>
-    <option value="a_c_m_y_skater_01">a_c_m_y_skater_01</option>
-    <option value="s_m_y_cop_01">s_m_y_cop_01</option>
-    <option value="ig_maryann">ig_maryann</option>
-  `;
-  setStatus(`Pindai selesai untuk: ${target}`);
+
+  const candidates = new Set();
+  const seenDirs = new Set();
+  let scannedDirs = 0;
+
+  function scanRecursive(dirPath, depth = 0, maxDepth = 3) {
+    if (!dirPath || depth > maxDepth) return;
+    const normalized = dirPath.replace(/\/+$/, "") || "/";
+    if (seenDirs.has(normalized) || scannedDirs >= 250) return;
+    seenDirs.add(normalized);
+    scannedDirs += 1;
+
+    if (typeof window.AndroidBridge === "undefined" || typeof window.AndroidBridge.listDir !== "function") {
+      return;
+    }
+
+    let raw = "[]";
+    try {
+      raw = window.AndroidBridge.listDir(normalized) || "[]";
+    } catch (e) {
+      return;
+    }
+
+    let items = [];
+    try {
+      items = JSON.parse(raw);
+    } catch (e) {
+      return;
+    }
+
+    if (!Array.isArray(items)) return;
+
+    for (const item of items) {
+      if (!item || !item.name) continue;
+      const name = String(item.name).trim();
+      if (!name || name.startsWith(".")) continue;
+
+      const cleanBase = name.replace(/\.(rpf|yft|ytd|ymt|ydd|ynd|xml|meta|bak|zip|rar|7z)$/i, "").trim();
+      if (cleanBase && !["dlc", "update", "android", "dlcpacks", "x64", "models", "cdimages", "streamedpeds", "peds"].includes(cleanBase.toLowerCase())) {
+        candidates.add(cleanBase);
+      }
+
+      if (item.is_dir && depth < maxDepth) {
+        scanRecursive(`${normalized}/${name}`, depth + 1, maxDepth);
+      }
+    }
+  }
+
+  scanRecursive(target, 0, 3);
+
+  const sorted = Array.from(candidates).sort((a, b) => a.localeCompare(b));
+  let optionsHtml = `<option value="">Pilih ped hasil pindai... (${sorted.length})</option>`;
+  for (const cand of sorted) {
+    const escaped = cand.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    optionsHtml += `<option value="${escaped}">${escaped}</option>`;
+  }
+
+  step1El.textContent = `Langkah 1: Target dipindai (${target}) - ${sorted.length} item`;
+  pedSelectEl.innerHTML = optionsHtml;
+  setStatus(`Pindai selesai untuk: ${target} (${scannedDirs} folder, ${sorted.length} kandidat ditemukan)`);
 };
 
 document.getElementById("btnPrep").onclick = () => {
