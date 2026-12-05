@@ -162,7 +162,21 @@ document.getElementById("btnScan").onclick = () => {
     return;
   }
 
-  const candidates = new Set();
+  const defaultPeds = [
+    "a_c_m_y_skater_01",
+    "s_m_y_cop_01",
+    "ig_maryann",
+    "player_zero",
+    "player_one",
+    "player_two",
+    "mp_m_freemode_01",
+    "mp_f_freemode_01",
+    "a_m_y_hipster_01",
+    "g_m_m_chicgoon_01",
+    "s_m_y_swat_01"
+  ];
+
+  const candidates = new Set(defaultPeds);
   const seenDirs = new Set();
   let scannedDirs = 0;
 
@@ -209,7 +223,11 @@ document.getElementById("btnScan").onclick = () => {
     }
   }
 
-  scanRecursive(target, 0, 3);
+  const scanRoot = target.toLowerCase().endsWith(".rpf")
+    ? target.replace(/\/[^/]+\.rpf$/i, "")
+    : target;
+
+  scanRecursive(scanRoot, 0, 3);
 
   const sorted = Array.from(candidates).sort((a, b) => a.localeCompare(b));
   let optionsHtml = `<option value="">Pilih ped hasil pindai... (${sorted.length})</option>`;
@@ -220,7 +238,7 @@ document.getElementById("btnScan").onclick = () => {
 
   step1El.textContent = `Langkah 1: Target dipindai (${target}) - ${sorted.length} item`;
   pedSelectEl.innerHTML = optionsHtml;
-  setStatus(`Pindai selesai untuk: ${target} (${scannedDirs} folder, ${sorted.length} kandidat ditemukan)`);
+  setStatus(`Pindai selesai untuk: ${target} (${scannedDirs} folder dicek, ${sorted.length} ped/item tersedia)`);
 };
 
 document.getElementById("btnPrep").onclick = () => {
