@@ -116,7 +116,10 @@ class MainActivity : AppCompatActivity() {
                             } else {
                                 if (sb.length in 4..90) {
                                     val tok = sb.toString().trim()
-                                    if (tok.matches(Regex("^[a-zA-Z0-9_.-]+\.(yft|ytd|ydd|ymt|rpf|xml)$", RegexOption.IGNORE_CASE))) {
+                                    val allowedExt = listOf(".yft", ".ytd", ".ydd", ".ymt", ".rpf", ".xml")
+                                    val isAsset = allowedExt.any { ext -> tok.endsWith(ext, ignoreCase = true) } &&
+                                        tok.all { ch -> ch.isLetterOrDigit() || ch == '_' || ch == '-' || ch == '.' }
+                                    if (isAsset) {
                                         entries.add(tok)
                                         val baseName = tok.substringBeforeLast(".")
                                         if (baseName.isNotBlank()) entries.add(baseName)
