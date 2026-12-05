@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SKIN EDITOR GTA V</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <div class="header">SKIN EDITOR GTA V</div>
+
+    <div class="card">
+      <div class="nav-row">
+        <button id="btnUp" class="btn">Naik</button>
+        <button id="btnDl" class="btn">Download</button>
+        <button id="btnDlc" class="btn">dlcpacks</button>
+        <input id="curPath" class="path-box" type="text" readonly value="/storage/emulated/0/Download" />
+      </div>
+
+      <div class="filter-row">
+        <input id="searchInput" class="search-box" type="text" placeholder="Cari file / folder..." />
+        <label class="chk">
+          <input id="hideZip" type="checkbox" checked />
+          Sembunyikan .zip/.rar
+        </label>
+        <label class="chk">
+          <input id="hideJunk" type="checkbox" checked />
+          Sembunyikan .txt/jpg/png/mp4
+        </label>
+      </div>
+
+      <div id="fileList" class="file-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="rpf-row">
+        <input id="rpfTarget" class="input-dark" type="text" value="/storage/emulated/0/GAME/GTA V/com.thegwchr.fuzzy/files/game/rpf" />
+        <button id="btnScan" class="btn btn-blue">1. Pindai RPF</button>
+      </div>
+      <div id="step1Status" class="muted">Langkah 1: Belum dipindai</div>
+
+      <div class="ped-row">
+        <select id="pedSelect" class="select-dark">
+          <option value="">Pilih ped...</option>
+        </select>
+        <input id="pedManual" class="input-dark" type="text" placeholder="Ped manual..." />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="skin-row">
+        <input id="skinFolder" class="input-dark" type="text" placeholder="2a. Folder skin" />
+        <input id="skinPrefix" class="input-dark" type="text" placeholder="2b. Awalan nama" />
+      </div>
+
+      <div class="action-grid">
+        <button id="btnPrep" class="btn btn-blue">2. Siapkan File</button>
+        <button id="btnTest" class="btn btn-slate">3. Uji Coba</button>
+        <button id="btnInstall" class="btn btn-green">4. Pasang ke RPF</button>
+        <button id="btnClear" class="btn btn-red">Hapus Siapan</button>
+        <button id="btnRestore" class="btn btn-orange">Pulihkan .bak</button>
+      </div>
+    </div>
+
+    <div id="statusBox" class="status-box">Siap digunakan.</div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
