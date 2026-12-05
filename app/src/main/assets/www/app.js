@@ -330,3 +330,32 @@ if (btnQuickWork) {
     if (typeof renderList === "function") renderList();
   };
 }
+
+const btnAutoAll = document.getElementById("btnAutoAll");
+if (btnAutoAll) {
+  btnAutoAll.onclick = () => {
+    const modName = (typeof getSelectedPedCode === "function" ? getSelectedPedCode() : "").trim();
+    const sourcePath = (typeof getSelectedModSource === "function" ? getSelectedModSource() : "").trim();
+    const targetPath = (typeof rpfTargetEl !== "undefined" && rpfTargetEl ? rpfTargetEl.value : "").trim();
+
+    if (!modName) {
+      if (typeof setStatus === "function") setStatus("Ketik nama karakter/mod dulu (misal: furina) atau pilih dari daftar.");
+      return;
+    }
+    if (!sourcePath) {
+      if (typeof setStatus === "function") setStatus("Pilih folder atau file mod terlebih dahulu.");
+      return;
+    }
+
+    if (typeof window.AndroidBridge !== "undefined" && typeof window.AndroidBridge.autoInstallMod === "function") {
+      const res = window.AndroidBridge.autoInstallMod(JSON.stringify({
+        modName,
+        sourcePath,
+        targetPath
+      }));
+      if (typeof setStatus === "function") setStatus(res);
+    } else if (typeof setStatus === "function") {
+      setStatus("AndroidBridge tidak tersedia di mode pratinjau web.");
+    }
+  };
+}

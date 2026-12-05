@@ -214,6 +214,79 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+
+        @JavascriptInterface
+        fun autoInstallMod(jsonStr: String): String {
+            return try {
+                val obj = JSONObject(jsonStr)
+                val sourcePath = obj.optString("sourcePath", "").trim()
+                val modName = obj.optString("modName", "").trim()
+                val targetPath = obj.optString("targetPath", "").trim()
+
+                if (modName.isEmpty()) return "Gagal: Ketik dulu nama mod/karakter (contoh: furina)"
+                if (sourcePath.isEmpty()) return "Gagal: Pilih dulu folder atau file mod"
+
+                val src = File(sourcePath)
+                if (!src.exists()) return "Gagal: Sumber mod tidak ditemukan"
+
+                lastTargetPath = targetPath
+
+                // 1. Cadangan .bak otomatis jika target ada
+                var bakMsg = "tanpa file target .bak"
+                if (targetPath.isNotEmpty()) {
+                    val tFile = File(targetPath)
+                    if (tFile.exists() && tFile.isFile) {
+                        val bakFile = File(tFile.parentFile, "${tFile.name}.bak")
+                        if (!bakFile.exists()) {
+                            copyFileStream(tFile, bakFile)
+                            bakMsg = "cadangan ${bakFile.name} dibuat"
+                        } else {
+                            bakMsg = "cadangan ${bakFile.name} sudah ada"
+                        }
+                    }
+                }
+
+                // 2. Siapkan folder kerja & folder dlcpacks tujuan
+                val dlcpacksDir = File(
+                    Environment.getExternalStorageDirectory(),
+                    "GAME/GTA V/com.thegwchr.fuzzy/files/game/mods/update/android/dlcpacks/$modName"
+                )
+                val outModDir = File(outputRoot, modName)
+
+                if (preparedDir.exists()) preparedDir.deleteRecursively()
+                if (outModDir.exists()) outModDir.deleteRecursively()
+                preparedDir.mkdirs()
+                outModDir.mkdirs()
+                dlcpacksDir.mkdirs()
+
+                val skinExts = listOf(".ydd", ".yft", ".ymt", ".ytd")
+                var count = 0
+
+                if (src.isFile) {
+                    val ext = if ('.' in src.name) "." + src.name.substringAfterLast(".").lowercase() else ""
+                    val finalName = if (ext in skinExts) "${modName}${ext}" else "${modName}_${src.name}"
+                    copyFileStream(src, File(preparedDir, finalName))
+                    copyFileStream(src, File(outModDir, finalName))
+                    copyFileStream(src, File(dlcpacksDir, finalName))
+                    count = 1
+                } else if (src.isDirectory) {
+                    val files = src.walkTopDown().filter { it.isFile }.toList()
+                    for (f in files) {
+                        val ext = if ('.' in f.name) "." + f.name.substringAfterLast(".").lowercase() else ""
+                        val finalName = if (ext in skinExts) "${modName}${ext}" else f.name
+                        copyFileStream(f, File(preparedDir, finalName))
+                        copyFileStream(f, File(outModDir, finalName))
+                        copyFileStream(f, File(dlcpacksDir, finalName))
+                        count++
+                    }
+                }
+
+                "Selesai ($count file) untuk '$modName' -> dlcpacks/$modName ($bakMsg)"
+            } catch (e: Exception) {
+                "Gagal pasang otomatis: ${e.message}"
+            }
+        }
+
         @JavascriptInterface
         fun installSkin(jsonStr: String): String {
             return try {
