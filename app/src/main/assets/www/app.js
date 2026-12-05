@@ -294,3 +294,22 @@ hideZipEl.addEventListener("change", renderList);
 hideJunkEl.addEventListener("change", renderList);
 
 renderList();
+
+const btnQuickReplacePeds = document.getElementById("btnQuickReplacePeds");
+if (btnQuickReplacePeds) {
+  btnQuickReplacePeds.onclick = () => {
+    currentPath = "/storage/emulated/0/GAME/GTA V/com.thegwchr.fuzzy/files/game/mods/update/android/dlcpacks/replacePeds";
+    if (typeof rpfTargetEl !== "undefined" && rpfTargetEl) {
+      rpfTargetEl.value = "/storage/emulated/0/GAME/GTA V/com.thegwchr.fuzzy/files/game/mods/update/android/dlcpacks/replacePeds/dlc.rpf";
+    }
+    if (typeof renderList === "function") renderList();
+  };
+}
+
+const btnQuickWork = document.getElementById("btnQuickWork");
+if (btnQuickWork) {
+  btnQuickWork.onclick = () => {
+    currentPath = "/storage/emulated/0/SKIN_EDITOR_WORK";
+    if (typeof renderList === "function") renderList();
+  };
+}
